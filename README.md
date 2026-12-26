@@ -29,7 +29,7 @@ You will build the same kind of pipeline that was abused, in a small and safe fo
 - Use only made-up data. Never commit a real password, key, token or personal data. For fake secrets use the prefix FAKE_.
 - Test only files and systems you own or are authorised to use. No tool in this task scans or attacks another system.
 - Use your roll ID only. This repository is public, so do not add your name, phone or email address.
-- Work only inside students/YOUR-ID/. Do not change main, the workflow, or another student's branch.
+- Work only inside students/YOUR-ID/. Do not change the main branch or the workflow file.
 - Use Python 3 standard library only.
 
 ## 4. Student task, step by step
@@ -38,7 +38,7 @@ ID in the commands means your roll ID, using letters, digits and hyphens only. T
 
 ### Step 1: One-time setup
 
-Create a GitHub account, send your username to the teacher and accept the invitation. Then:
+Create a GitHub account. Then:
 
 ```bash
 sudo apt install git python3
@@ -54,10 +54,12 @@ Add the printed public key in GitHub, Settings, SSH and GPG keys. Never share th
 ssh -T git@github.com
 ```
 
-### Step 2: Clone and create your branch
+### Step 2: Fork, clone and create your branch
+
+Open https://github.com/iqbalsound/dfeh5106-workflow and choose Fork. This makes your own copy, and you work only there. In your fork, open the Actions tab and enable workflows. Do this before you push any tag.
 
 ```bash
-git clone git@github.com:iqbalsound/dfeh5106-workflow.git
+git clone git@github.com:YOUR-USERNAME/dfeh5106-workflow.git
 cd dfeh5106-workflow
 git switch -c student/ID
 cp -r template students/ID
@@ -85,7 +87,7 @@ git log --oneline
 
 ### Step 5: Pull request
 
-On GitHub choose Compare and pull request, base main, compare student/ID. Describe what your tool does. Review one classmate's pull request by leaving one useful comment. Do not merge.
+In your fork choose Compare and pull request. Base repository iqbalsound/dfeh5106-workflow, base main; head repository your fork, compare student/ID. Describe what your tool does. Review one classmate's pull request by leaving one useful comment. Do not merge.
 
 ### Step 6: Create your release
 
@@ -96,7 +98,7 @@ git tag -a r-ID-v1.0.0 -m "First release by ID"
 git push origin r-ID-v1.0.0
 ```
 
-Open the Actions tab and wait for a green tick. Your release then appears under Releases with a zip file and SHA256SUMS.txt.
+Open the Actions tab of your fork and wait for a green tick. Your release then appears under Releases in your fork with a zip file and SHA256SUMS.txt.
 
 ### Step 7: Verify your release
 
@@ -179,7 +181,8 @@ Send through the class channel: your pull request link, your v1.1.0 release link
 | Error | Fix |
 |---|---|
 | Permission denied (publickey) | Add the public key to GitHub and run ssh -T again |
-| Push rejected with 403 or not found | Accept the collaborator invitation |
+| Push rejected with 403 or not found | Clone your own fork, not the teacher repository |
+| No workflow run after pushing the tag | Enable workflows in the Actions tab of your fork, then push the next version tag |
 | Bad tag | Use exactly r-ID-v1.0.0 |
 | Template not changed or test failed | Fix your code, commit, then tag the next version, for example 1.0.1 |
 | VERSION does not match | Make VERSION in tool.py equal to the tag number |
