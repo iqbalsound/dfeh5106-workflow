@@ -1,0 +1,33 @@
+name: student-release
+on:
+  push:
+    tags:
+      - "r-*-v*"
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check, test and release one student tool
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^r-([A-Za-z0-9-]+)-v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || { echo "Bad tag: $TAG"; exit 1; }
+          ROLL="${BASH_REMATCH[1]}"
+          VER="${BASH_REMATCH[2]}"
+          git clone --depth 1 --branch "$TAG" "https://github.com/$REPO.git" src
+          cd "src/students/$ROLL"
+          for f in tool.py test_tool.py README.md sample.txt; do
+            test -f "$f" || { echo "Missing file: $f"; exit 1; }
+          done
+          if cmp -s tool.py ../../template/tool.py; then echo "Template not changed"; exit 1; fi
+          python3 -m unittest -v
+          test "$(python3 tool.py --version)" = "$VER" || { echo "VERSION in tool.py does not match the tag"; exit 1; }
+          zip -r "$GITHUB_WORKSPACE/$ROLL-v$VER.zip" tool.py test_tool.py README.md sample.txt
+          sha256sum "$GITHUB_WORKSPACE/$ROLL-v$VER.zip" | sed "s|$GITHUB_WORKSPACE/||" > "$GITHUB_WORKSPACE/SHA256SUMS.txt"
+          gh release create "$TAG" "$GITHUB_WORKSPACE/$ROLL-v$VER.zip" "$GITHUB_WORKSPACE/SHA256SUMS.txt" \
+            --repo "$REPO" --verify-tag --title "$ROLL v$VER" --notes-file README.md
